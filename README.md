@@ -1,101 +1,112 @@
-# Классификация миллионов товаров по ОКТРУ: поиск + LLM + перекрёстная проверка
+<div align="center">
 
-**Задача.** Есть миллионы карточек товаров без кода ОКТРУ (справочник товаров, работ и услуг Казахстана, ~99 000 видов). Нужно каждому товару поставить код вида — так, чтобы в базу попадало только то, в чём мы уверены, а остальное шло человеку с готовой подсказкой.
+# Classifying Millions of Products into a 99k-Class Taxonomy
 
-**Подход.** RAG для классификации: сначала поиск сужает 99 000 видов до 10 кандидатов, потом небольшая языковая модель выбирает один из них. Модель не придумывает код — только называет номер варианта. Затем ответ проверяется независимыми источниками; без подтверждения в базу ничего не попадает.
+**Hybrid retrieval → reranker → LLM picks → other models verify**
 
-**Результат на первом файле (≈2 млн товаров):** 85,8% товаров ушли в базу автоматически, 14,2% — модераторам с предложенным видом, двумя запасными и мнениями всех моделей. Всё посчитано на бесплатных ресурсах: Kaggle GPU (2×T4, 30 ч в неделю), Colab и бесплатные лимиты API.
+**English** · [Русский](README.ru.md)
 
-> Данных в репозитории нет: ни товаров, ни результатов разметки. Здесь только метод и код.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![vLLM](https://img.shields.io/badge/vLLM-Qwen2.5--7B-6E4AFF)
+![RAG](https://img.shields.io/badge/RAG-classification-0A7BBB)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-<details>
-<summary>English summary</summary>
+</div>
 
-Classifying millions of product listings into a ~99k-class government product taxonomy (OKTRU, Kazakhstan) on free compute.
-Hybrid retrieval (bge-m3 embeddings + char TF-IDF, fused with RRF) narrows 99k classes to 50, a cross-encoder reranker to 10,
-a small local LLM (Qwen2.5-7B, vLLM) picks one by number. A prediction is written to the database only if an independent
-source agrees: the reranker, a second LLM, or two judges from *different* model families via free APIs. Everything else goes
-to human moderators with suggestions. On a 2M-item file: 85.8% auto-labelled, 14.2% to humans.
-</details>
+---
 
-## Схема
+## At a glance
+
+| | |
+|---|---|
+| **Task** | Assign an OKTRU code (Kazakhstan's national classifier of goods, works and services, ~99,000 classes) to millions of product listings |
+| **Approach** | RAG for classification: retrieval narrows 99k classes to 10, an LLM picks one by number, independent sources confirm |
+| **Rule** | Only confirmed answers go to the database. When in doubt, a human decides |
+| **Result** | On a ~2M-item file: **85.8%** labelled automatically, **14.2%** sent to moderators with ready suggestions |
+| **Compute** | Free only: Kaggle GPU (2×T4), Colab, free API tiers |
+
+> 🔒 No data in this repository — no products, no labelling results. Method and code only.
+
+## Pipeline
 
 ```mermaid
 flowchart TD
-    A[Товары: название + характеристики] --> B[Чистка текста<br/>сокращения, синонимы]
-    B --> C[Группы почти одинаковых товаров<br/>одна футболка в 10 цветах = 1 запрос]
-    C --> D1[Поиск по смыслу<br/>bge-m3, top-150]
-    C --> D2[Поиск по словам<br/>TF-IDF n-граммы, top-150]
-    D1 --> E[RRF + буст категории<br/>− штраф медицине → 50]
+    A[Products: name + attributes] --> B[Text cleanup<br/>abbreviations, synonyms]
+    B --> C[Group near-duplicates<br/>one T-shirt in 10 colours = 1 request]
+    C --> D1[Semantic search<br/>bge-m3, top-150]
+    C --> D2[Lexical search<br/>char TF-IDF, top-150]
+    D1 --> E[RRF + category boost<br/>− medical penalty → 50]
     D2 --> E
-    E --> F[Reranker bge-reranker-v2-m3 → 10<br/>его №1 = «выбор reranker»]
-    F --> G[Qwen2.5-7B выбирает номер из 10<br/>или 0 — ничего не подходит]
-    G --> H{Совпал с reranker?}
-    H -- да --> DB[(В базу)]
-    H -- нет --> I[Вторая модель Qwen3-8B]
-    I --> J{Совпала?}
-    J -- да --> DB
-    J -- нет --> K[Судьи через API:<br/>Gemini · Groq · Mistral]
-    K --> L{≥2 голоса из разных семейств?}
-    L -- да --> P{Лекарство?}
-    P -- нет --> DB
-    P -- да --> M
-    L -- нет --> M[Модератору: вид + 2 запасных<br/>+ мнения моделей + причина]
+    E --> F[Reranker bge-reranker-v2-m3 → 10]
+    F --> G[Qwen2.5-7B picks a number out of 10<br/>or 0 — nothing fits]
+    G --> H{Matches reranker?}
+    H -- yes --> P{Medicine?}
+    H -- no --> I[Second model Qwen3-8B]
+    I --> J{Agrees?}
+    J -- yes --> P
+    J -- no --> K[API judges<br/>Gemini · Groq · Mistral]
+    K --> L{≥ 2 votes from different<br/>model families?}
+    L -- yes --> P
+    L -- no --> M[👤 Moderator<br/>class + 2 alternatives + model opinions]
+    P -- no --> DB[(✅ Database)]
+    P -- yes --> M
 ```
 
-Подробная схема в draw.io: [docs/pipeline.drawio](docs/pipeline.drawio).
+Detailed diagram (draw.io, in Russian): [docs/pipeline.drawio](docs/pipeline.drawio)
 
-## Что внутри и почему так
+## How it works
 
-### 1. Группы вместо товаров — [01_prepare.py](pipeline/01_prepare.py)
-Продавцы заводят один и тот же товар десятками карточек: цвета, артикулы, модели. Ключ группы — нормализованный текст без цветов и артикулов (размер, пол и возраст остаются, они влияют на вид). Решение принимается один раз на группу и раздаётся всем её товарам. На реальных файлах это примерно вдвое меньше запросов к моделям.
+### 1 · Groups instead of items — [`01_prepare.py`](pipeline/01_prepare.py)
+Sellers list the same product dozens of times: colours, SKUs, models. The group key is normalised text with colours and SKUs removed; size, gender and age stay because they change the class. One decision per group means roughly **half as many model calls**.
 
-### 2. Гибридный поиск кандидатов — [02_retrieve.py](pipeline/02_retrieve.py)
-- **По смыслу:** эмбеддинги `BAAI/bge-m3` понимают, что «худи» ≈ «толстовка».
-- **По словам:** TF-IDF на символьных 3–5-граммах ловит точные термины, опечатки и формы слов.
-- **Reciprocal Rank Fusion:** наверх уходят виды, которые нашли оба поиска.
-- **Буст категории:** виды из трёх ближайших категорий (центроиды категорий) получают +50%.
-- **Штраф медицине:** около четверти справочника — медицинские виды, они забивали выдачу бытовым товарам. Если сам товар не медицинский, такие виды умножаются на 0,35.
-- **Словарь синонимов:** собран из разбора товаров, которым модель не нашла вид: продавцы пишут «лонгслив», справочник — «футболки».
+### 2 · Hybrid candidate retrieval — [`02_retrieve.py`](pipeline/02_retrieve.py)
+- **Semantic** — `BAAI/bge-m3` embeddings know that "hoodie" ≈ "sweatshirt".
+- **Lexical** — TF-IDF on character 3–5-grams catches exact terms, typos and word forms.
+- **Reciprocal Rank Fusion** — classes found by both searches rise to the top.
+- **Category boost** — classes from the 3 nearest categories (category centroids) get +50%.
+- **Medical penalty** — a quarter of the taxonomy is medical and flooded results for everyday goods; for non-medical items those classes are scaled by 0.35.
+- **Synonym dictionary** — built by analysing misses: sellers write "longsleeve", the taxonomy says "T-shirts".
 
-### 3. Reranker — [03_rerank.py](pipeline/03_rerank.py)
-Cross-encoder `BAAI/bge-reranker-v2-m3` сравнивает товар с каждым из 50 кандидатов и оставляет 10. Ускорение: подписи видов токенизируются один раз, пары собираются из готовых токенов, батчи сортируются по длине.
+### 3 · Reranker — [`03_rerank.py`](pipeline/03_rerank.py)
+Cross-encoder `BAAI/bge-reranker-v2-m3` scores the item against each of the 50 candidates and keeps 10. Class labels are tokenised once, pairs are assembled from cached tokens, batches are sorted by length.
 
-### 4. Выбор моделью — [04_llm_select.py](pipeline/04_llm_select.py)
-`Qwen2.5-7B-Instruct-AWQ` на vLLM получает товар и 10 пронумерованных вариантов и отвечает тремя номерами. `max_tokens=12`, общий системный промпт кэшируется (prefix caching) — это сотни групп в секунду на T4. Вторая модель (`Qwen3-8B`) запускается только на спорных группах, где выбор не совпал с reranker.
+### 4 · LLM choice — [`04_llm_select.py`](pipeline/04_llm_select.py)
+`Qwen2.5-7B-Instruct-AWQ` on vLLM sees the item and 10 numbered options and answers with three numbers. `max_tokens=12` plus prefix caching of the shared prompt give hundreds of groups per second on a T4. A second model, `Qwen3-8B`, runs only on disputed groups.
 
-### 5. Судьи — [05_judges.py](pipeline/05_judges.py)
-Внешние модели через бесплатные API разбирают оставшиеся спорные группы, от самых массовых. Скрипт переживает дневные лимиты и обрывы сети и продолжает с места.
+### 5 · Judges — [`05_judges.py`](pipeline/05_judges.py)
+Gemini, Groq and Mistral on free API tiers review the remaining disputed groups, largest groups first. The script survives daily limits and network drops and resumes where it stopped.
 
-### 6. Решение — [06_export.py](pipeline/06_export.py)
-| Подтверждение | Пример | В базу? |
-|---|---|---|
-| Сильное: другой метод | выбор совпал с reranker | да |
-| Сильное: другая модель | Qwen3-8B выбрала то же | да |
-| Два слабых из разных семейств | Gemini + Mistral | да |
-| Одно слабое или два из одного семейства | Gemini + Gemini | нет, модератору |
-| Лекарство | таблетки, сиропы с дозировкой | всегда модератору |
+### 6 · Decision — [`06_export.py`](pipeline/06_export.py)
 
-Почему семейства: модели одного семейства ошибаются одинаково, и их согласие почти ничего не добавляет. По замерам на выборках один слабый голос давал около 20% ошибок, два голоса из разных семейств — около 10%.
+| Confirmation | Example | To database? |
+|---|---|:---:|
+| A different method | choice matches the reranker | ✅ |
+| A different model | Qwen3-8B picked the same | ✅ |
+| Two judges from **different** families | Gemini + Mistral | ✅ |
+| One judge, or two from the same family | Gemini + Gemini | 👤 |
+| Medicine | tablets, syrups with dosage | 👤 |
 
-## Чему научил проект
+Models from one family make the same mistakes, so their agreement adds little. Measured on samples: one weak vote ≈ **20%** errors, two votes from different families ≈ **10%**.
 
-- **Модель должна выбирать, а не генерировать.** Номер из списка не может оказаться несуществующим кодом, а качество упирается в поиск, который можно измерять отдельно.
-- **Опираться на согласие независимых методов, а не на уверенность модели.** Первая версия отбирала ответы по самооценке модели («confidence ≥ 90»); итоговая пускает в базу только то, что подтвердил другой метод или другая модель.
-- **«Ничего не подходит» — не всегда правда.** Примерно в половине таких ответов подходящий вид в списке был, поэтому их тоже отдаём судьям.
-- **Проверять результат по данным, а не по именам файлов.** Порция может записаться не полностью. Перед продолжением сверяем число строк с ожидаемым диапазоном.
-- **Бесплатных ресурсов хватает на миллионы товаров**, если всё дробится на возобновляемые порции: Kaggle берёт диапазоны сверху, Colab снизу, судьи работают фоном.
+## Lessons learned
 
-## Запуск
+1. **Let the model choose, not generate.** A number from a list can never be a non-existent code, and quality depends on retrieval, which can be measured on its own.
+2. **Trust agreement between independent methods, not model confidence.** The first version filtered by the model's self-reported `confidence ≥ 90`; the final one accepts only what another method or model confirmed.
+3. **"Nothing fits" is often wrong.** In about half of those answers a suitable class was in the list, so they go to the judges too.
+4. **Validate by data, not by file names.** A chunk can be written partially — check the row count against the expected range.
+5. **Free compute is enough for millions of items** if work is split into resumable chunks: Kaggle works from the top, Colab from the bottom, judges run in the background.
+
+## Running it
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env              # ключи API для судей (не обязательно)
+cp .env.example .env              # API keys for the judges (optional)
 ```
 
-Положите в `data/`:
-- `products.csv` — колонки `id`, `name`, `attributes_dict` (формат — в [examples/products_sample.csv](examples/products_sample.csv));
-- `oktru.xlsx` — выгрузка справочника ОКТРУ, лист «Товары» с колонками «Наименование категории / группы / класса / вида», «Код ОКТРУ вида», «ID вида».
+Put into `data/`:
+- `products.csv` — columns `id`, `name`, `attributes_dict` (see [examples/products_sample.csv](examples/products_sample.csv));
+- `oktru.xlsx` — the OKTRU classifier export, sheet «Товары» with category / group / class / kind names, «Код ОКТРУ вида», «ID вида».
 
 ```bash
 python pipeline/01_prepare.py data/products.csv      # CPU
@@ -103,17 +114,17 @@ python pipeline/02_retrieve.py                       # GPU
 python pipeline/03_rerank.py                         # GPU
 python pipeline/04_llm_select.py --mode main         # GPU, vLLM
 python pipeline/04_llm_select.py --mode second --model Qwen/Qwen3-8B-AWQ
-python pipeline/05_judges.py                         # CPU, API
+python pipeline/05_judges.py                         # API
 python pipeline/06_export.py                         # CPU
 ```
 
-На двух GPU шаги 3–4 запускаются по шарду на карту: `CUDA_VISIBLE_DEVICES=k python ... --shard k --nshards 2`.
-Ориентир по скорости на Kaggle 2×T4: около 1 часа GPU на 10 000 групп (reranker + обе модели).
+With two GPUs, steps 3–4 run one shard per card: `CUDA_VISIBLE_DEVICES=k python ... --shard k --nshards 2`.
+Throughput on Kaggle 2×T4: about 1 GPU-hour per 10,000 groups.
 
-Код в репозитории — очищенная версия рабочих скриптов: убраны пути к данным и ключи, этапы разнесены по файлам. Отдельные мелочи рабочей версии (третья локальная модель-судья, раздельные прогоны по диапазонам на Kaggle и Colab) сюда не вошли.
+<sub>The code is a cleaned-up version of the working scripts: data paths and keys removed, stages split into files. Prompts and code comments are in Russian, matching the taxonomy language.</sub>
 
-## Стек
-Python · pandas / pyarrow · sentence-transformers · scikit-learn · PyTorch · transformers · vLLM · Kaggle / Colab GPU · Gemini / Groq / Mistral API
+## Stack
+`Python` · `pandas` · `pyarrow` · `scikit-learn` · `sentence-transformers` · `PyTorch` · `transformers` · `vLLM` · `Kaggle / Colab GPU` · `Gemini / Groq / Mistral API`
 
-## Лицензия
+## License
 [MIT](LICENSE)
