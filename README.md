@@ -23,7 +23,8 @@
 | **Task** | Assign an OKTRU code (Kazakhstan's national classifier of goods, works and services, ~99,000 classes) to millions of product listings |
 | **Approach** | RAG for classification: retrieval narrows 99k classes to 10, an LLM picks one by number, independent sources confirm |
 | **Rule** | Only confirmed answers go to the database. When in doubt, a human decides |
-| **Result** | On a ~2M-item file: **85.8%** labelled automatically, **14.2%** sent to moderators with ready suggestions |
+| **Scale** | **~6M products** — three files of 2M each, plus works and services |
+| **Result** | **~4.9M (82%)** labelled automatically (79–84% per file), the rest sent to moderators with ready suggestions |
 | **Compute** | Free only: Kaggle GPU (2×T4), Colab, free API tiers |
 
 > 🔒 No data in this repository — no products, no labelling results. Method and code only.
