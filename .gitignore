@@ -1,0 +1,22 @@
+# данные и результаты не публикуются
+data/
+work/
+outputs/
+*.csv
+!examples/*.csv
+*.xlsx
+*.parquet
+*.npy
+*.npz
+*.jsonl
+*.log
+*.zip
+
+# секреты
+.env
+.env.*
+!.env.example
+
+__pycache__/
+.ipynb_checkpoints/
+.venv/

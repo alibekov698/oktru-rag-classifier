@@ -1,0 +1,200 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="oktru-flow-v2" name="Флоу ОКТРУ">
+    <mxGraphModel dx="1400" dy="2000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="2020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===== Фоновые полосы частей ===== -->
+        <mxCell id="band1" value="ЧАСТЬ 1. ПОИСК (R в RAG): из 99 000 видов ОКТРУ найти 10 подходящих" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#f3f9f1;strokeColor=#82b366;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=15;fontColor=#2d6a1f;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="1320" height="700" as="geometry" />
+        </mxCell>
+        <mxCell id="band2" value="ЧАСТЬ 2. ВЫБОР (G в RAG): модель выбирает 1 вариант из 10" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#f3f9f1;strokeColor=#82b366;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=15;fontColor=#2d6a1f;" vertex="1" parent="1">
+          <mxGeometry x="20" y="780" width="1320" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="band3" value="ЧАСТЬ 3. ПЕРЕКРЁСТНАЯ ПРОВЕРКА: кто-нибудь ещё согласен с ответом Qwen-7B? (лестница из 3 ступенек)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#fffbf0;strokeColor=#d6b656;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=15;fontColor=#8a6d00;" vertex="1" parent="1">
+          <mxGeometry x="20" y="980" width="1320" height="780" as="geometry" />
+        </mxCell>
+        <mxCell id="band4" value="ЧАСТЬ 4. ИТОГ" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#999999;dashed=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=15;fontColor=#444444;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1780" width="1320" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Заголовок -->
+        <mxCell id="title" value="&lt;b&gt;Как товары получают код ОКТРУ&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;RAG для классификации: найти кандидатов → модель выбирает → другие модели проверяют → в базу или человеку&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="20" y="0" width="1320" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ЧАСТЬ 1 ===== -->
+        <mxCell id="items" value="&lt;b&gt;Товары без кода ОКТРУ&lt;/b&gt;&lt;br&gt;bez_oktru_XX.csv&lt;br&gt;~2 млн товаров на файл" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="80" y="100" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="prep" value="&lt;b&gt;Чистим текст&lt;/b&gt;&lt;br&gt;название + характеристики&lt;br&gt;«д/кош» → «для кошек»&lt;br&gt;«худи» → «толстовки»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="200" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="group" value="&lt;b&gt;Склеиваем одинаковые товары&lt;/b&gt;&lt;br&gt;(та же футболка в 10 цветах = 1 группа)&lt;br&gt;&lt;i&gt;дальше решаем 1 раз на группу&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="80" y="310" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ref" value="&lt;b&gt;Справочник ОКТРУ&lt;/b&gt;&lt;br&gt;~99 000 видов" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="880" y="100" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="refidx" value="&lt;b&gt;Индексы справочника&lt;/b&gt;&lt;br&gt;(считаются 1 раз)&lt;br&gt;эмбеддинги bge-m3 + TF-IDF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="880" y="425" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sem" value="&lt;b&gt;🔍 Поиск по смыслу&lt;/b&gt;&lt;br&gt;bge-m3&lt;br&gt;понимает, что худи ≈ толстовка&lt;br&gt;→ 150 видов" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="420" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="lex" value="&lt;b&gt;🔍 Поиск по словам&lt;/b&gt;&lt;br&gt;TF-IDF&lt;br&gt;ищет одинаковые слова&lt;br&gt;→ 150 видов" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="620" y="420" width="200" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="rrf" value="&lt;b&gt;🤝 Объединяем списки (RRF)&lt;/b&gt;&lt;br&gt;наверх — те, кого нашли ОБА поиска&lt;br&gt;→ &lt;b&gt;50 кандидатов&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="550" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="rerank" value="&lt;b&gt;🧐 Reranker&lt;/b&gt; (bge-reranker-v2-m3)&lt;br&gt;внимательно сравнивает товар с каждым&lt;br&gt;→ &lt;b&gt;10 кандидатов&lt;/b&gt;; его №1 = «выбор reranker»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="660" width="320" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ЧАСТЬ 2 ===== -->
+        <mxCell id="llm" value="&lt;b&gt;🧠 Qwen2.5-7B&lt;/b&gt; — основная модель&lt;br&gt;видит: товар + 10 вариантов с номерами&lt;br&gt;отвечает: «№3»&lt;br&gt;или «0 — ничего не подходит»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="450" y="820" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="note_llm" value="Модель &lt;b&gt;не придумывает&lt;/b&gt; код сама —&lt;br&gt;выбирает только из найденных 10.&lt;br&gt;Это и делает схему RAG." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#82b366;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="880" y="830" width="280" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ЧАСТЬ 3: лестница ===== -->
+        <mxCell id="st1" value="&lt;b&gt;Ступенька 1&lt;/b&gt;&lt;br&gt;Qwen-7B выбрал&lt;br&gt;то же, что reranker?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1030" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ask2" value="Спрашиваем &lt;b&gt;вторую модель Qwen3-8B&lt;/b&gt;&lt;br&gt;(Kaggle GPU)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1190" width="320" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="st2" value="&lt;b&gt;Ступенька 2&lt;/b&gt;&lt;br&gt;Qwen3 выбрала&lt;br&gt;то же, что Qwen-7B?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1280" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ask3" value="Спрашиваем &lt;b&gt;судей&lt;/b&gt;:&lt;br&gt;Gemini · Groq · Mistral (через API)&lt;br&gt;+ Qwen2.5-14B (Kaggle GPU)&lt;br&gt;&lt;i&gt;каждый называет свой вариант&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1440" width="320" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="st3" value="&lt;b&gt;Ступенька 3&lt;/b&gt;&lt;br&gt;за ответ ≥ 2 голосов&lt;br&gt;из &lt;b&gt;РАЗНЫХ&lt;/b&gt; семейств?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1580" width="260" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Пояснения слева -->
+        <mxCell id="n1" value="&lt;b&gt;Почему верим сразу:&lt;/b&gt;&lt;br&gt;reranker — другой метод, не языковая модель.&lt;br&gt;Два разных метода выбрали одно и то же —&lt;br&gt;почти наверняка верно.&lt;br&gt;&lt;i&gt;Большинство товаров проходит здесь.&lt;/i&gt;" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#d6b656;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1030" width="330" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b&gt;Qwen3-8B&lt;/b&gt; — другая модель.&lt;br&gt;Запускается &lt;b&gt;только&lt;/b&gt; для групп,&lt;br&gt;не прошедших ступеньку 1.&lt;br&gt;Её согласие — сильное подтверждение." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#d6b656;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1280" width="330" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b&gt;Каждый судья = 1 слабый голос.&lt;/b&gt;&lt;br&gt;Модели одного семейства ошибаются одинаково:&lt;br&gt;Gemini + Gemini = 1 голос.&lt;br&gt;Нужно 2 разных, например Gemini + Groq.&lt;br&gt;&lt;br&gt;Один слабый голос ≈ 20% ошибок,&lt;br&gt;два разных ≈ 10%.&lt;br&gt;&lt;br&gt;&lt;i&gt;Судьи работают фоном, с дневными лимитами.&lt;br&gt;Что не успели — уходит человеку,&lt;br&gt;при следующей сборке может попасть в базу.&lt;/i&gt;" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1430" width="330" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- Фильтр лекарств и база -->
+        <mxCell id="filter" value="&lt;b&gt;🛑 Фильтр&lt;br&gt;лекарств&lt;/b&gt;&lt;br&gt;&lt;br&gt;таблетки, сиропы,&lt;br&gt;ампулы + дозировка&lt;br&gt;в названии&lt;br&gt;&lt;br&gt;&lt;i&gt;поиск путает их&lt;br&gt;с тарой и химией&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1030" width="150" height="690" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;font style=&quot;font-size:22px&quot;&gt;✅&lt;/font&gt;&lt;br&gt;&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;В БАЗУ&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;export/v_bd/*.csv&lt;br&gt;id товара → вид ОКТРУ&lt;br&gt;&lt;br&gt;&lt;b&gt;файл 01: ~86% товаров&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=16;fillColor=#60a917;strokeColor=#2D7600;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1030" width="260" height="690" as="geometry" />
+        </mxCell>
+
+        <!-- ===== ЧАСТЬ 4 ===== -->
+        <mxCell id="mod" value="&lt;font style=&quot;font-size:18px&quot;&gt;👤 &lt;b&gt;МОДЕРАТОРУ&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Excel: предложенный вид + 2 запасных&lt;br&gt;+ мнения всех моделей + причина&lt;br&gt;человек ставит правильный код&lt;br&gt;&lt;b&gt;файл 01: ~14% товаров&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1830" width="320" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lg" value="&lt;b&gt;Цвета&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#6c8ebf&quot;&gt;■&lt;/font&gt; локально (Python)&lt;br&gt;&lt;font color=&quot;#82b366&quot;&gt;■&lt;/font&gt; GPU Kaggle / Colab&lt;br&gt;&lt;font color=&quot;#d79b00&quot;&gt;■&lt;/font&gt; внешние API (бесплатные лимиты)&lt;br&gt;&lt;font color=&quot;#d6b656&quot;&gt;◆&lt;/font&gt; проверка / правило" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1830" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" value="&lt;b&gt;Главное правило:&lt;/b&gt;&lt;br&gt;в базу — только если ответ Qwen-7B&lt;br&gt;кто-то &lt;b&gt;подтвердил&lt;/b&gt;.&lt;br&gt;Сомневаемся → решает человек." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1830" width="330" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Связи ===== -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="items" target="prep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="prep" target="group">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="текст товара" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="group" target="sem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="текст товара" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="group" target="lex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="ref" target="refidx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="refidx" target="lex">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="refidx" target="sem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="395" />
+              <mxPoint x="500" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.25;entryY=0;" edge="1" parent="1" source="sem" target="rrf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="lex" target="rrf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="rrf" target="rerank">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="10 вариантов" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="rerank" target="llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="ответ «№X»" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="llm" target="st1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="«0 — ничего не подходит»&lt;br&gt;→ сразу к судьям" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;fontSize=11;labelBackgroundColor=#fffbf0;" edge="1" parent="1" source="llm" target="ask3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="405" y="875" />
+              <mxPoint x="405" y="1490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="y1" value="ДА" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#2D7600;strokeWidth=2;fontStyle=1;fontColor=#2D7600;" edge="1" parent="1" source="st1" target="filter">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="820" y="1090" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="no1" value="НЕТ" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontColor=#b85450;" edge="1" parent="1" source="st1" target="ask2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="ask2" target="st2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y2" value="ДА" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#2D7600;strokeWidth=2;fontStyle=1;fontColor=#2D7600;exitX=1;exitY=0.5;entryX=0;entryY=0.4;" edge="1" parent="1" source="st2" target="filter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="no2" value="НЕТ" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontColor=#b85450;" edge="1" parent="1" source="st2" target="ask3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="голоса" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="ask3" target="st3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="y3" value="ДА" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#2D7600;strokeWidth=2;fontStyle=1;fontColor=#2D7600;exitX=1;exitY=0.5;entryX=0;entryY=0.913;" edge="1" parent="1" source="st3" target="filter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="no3" value="НЕТ (или судьи ещё не успели)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontColor=#b85450;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="st3" target="mod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_ok" value="не лекарство" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#2D7600;strokeWidth=3;fontStyle=1;fontColor=#2D7600;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="filter" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_ph" value="лекарство" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontColor=#b85450;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="filter" target="mod">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

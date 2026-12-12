@@ -1,0 +1,10 @@
+numpy
+pandas
+pyarrow
+openpyxl
+scikit-learn
+torch
+transformers
+sentence-transformers
+vllm        # только для 04_llm_select.py, нужен GPU с CUDA
+requests
